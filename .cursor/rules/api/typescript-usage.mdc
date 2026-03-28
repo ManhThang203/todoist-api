@@ -1,0 +1,11 @@
+---
+alwaysApply: true
+---
+description: TypeScript nghiêm ngặt cho Express và Prisma — tránh any, dùng type từ client và HTTP.
+globs: **/*.{ts}
+---
+- Bật và tuân **`strict`** (hoặc tương đương) trong `tsconfig.json`; không lạm dụng `any` — dùng `unknown` rồi thu hẹp, hoặc generic.
+- **Express**: type rõ `Request`, `Response`, `NextFunction`; mở rộng `Request` (vd. `userId`) qua module augmentation hoặc wrapper type — tránh `@ts-ignore` trên handler.
+- **Prisma**: ưu tiên type sinh từ **`@prisma/client`** (`User`, `Prisma.*Args`, v.v.) thay vì tự định nghĩa trùng schema.
+- **DTO / payload**: `interface` hoặc `type` cho shape JSON; tách type “API response” khỏi entity DB khi cần ẩn field nội bộ.
+- Dùng **generics** cho helper tái sử dụng (vd. wrap async handler, pagination result).

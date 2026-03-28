@@ -1,0 +1,18 @@
+---
+alwaysApply: true
+---
+description: Pitfall Express middleware và Prisma — thứ tự, lỗi, transaction, raw query.
+globs: **/*.{ts}
+---
+## Middleware
+- Thứ tự quan trọng: **parse body** → **auth** → **route** → **error handler** (cuối cùng). Không mount handler lỗi sai chỗ.
+- Trong async route: lỗi phải tới **`next(err)`** (hoặc wrapper đã chuẩn); tránh handler async mà Express không bắt được rejection nếu chưa có layer wrap.
+
+## Prisma
+- **`$transaction`**: dùng khi nhiều thao tác phải cùng thành công/thất bại (tạo task + log, v.v.).
+- **Mã lỗi Prisma** (vd. `P2002` unique, `P2025` not found): map sang HTTP status và **message thân thiện** — không trả raw stack cho client.
+- **`undefined` vs `null` trong `where`**: Prisma coi `undefined` là “bỏ qua field”; `null` là filter `IS NULL`. Kiểm tra kỹ khi build object động.
+- **`$queryRaw`**: chỉ dùng parameter hóa (`Prisma.sql` / tagged template với placeholder) — **không** nối chuỗi user input vào SQL.
+
+## Logging
+- Log lỗi server đủ để debug (message + code Prisma + request id nếu có); không log password/token.

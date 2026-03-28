@@ -1,0 +1,72 @@
+datasource db {
+  provider = "mysql"
+}
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+model User {
+  id           BigInt   @id @default(autoincrement())
+  email        String   @unique @db.VarChar(255)
+  username     String   @unique @db.VarChar(64)
+  passwordHash String?  @map("password_hash") @db.VarChar(255)
+  timezone     String   @default("Asia/Ho_Chi_Minh") @db.VarChar(64)
+  /** Đường dẫn public, ví dụ /uploads/avatars/1-123.jpg */
+  avatar       String?  @db.VarChar(512) @map("avatar")
+  role         UserRole @default(USER) @map("role")
+  createdAt    DateTime @default(now()) @map("created_at") @db.DateTime(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.DateTime(6)
+
+  projects Project[]
+
+  @@map("users")
+}
+
+model Project {
+  id        BigInt   @id @default(autoincrement())
+  userId    BigInt   @map("user_id")
+  name      String   @db.VarChar(255)
+  slug      String   @db.VarChar(255)
+  color     String   @db.VarChar(32)
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.DateTime(6)
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tasks Task[]
+
+  @@unique([userId, slug])
+  @@index([userId])
+  @@index([userId, sortOrder])
+  @@map("projects")
+}
+
+model Task {
+  id           BigInt    @id @default(autoincrement())
+  projectId    BigInt    @map("project_id")
+  parentTaskId BigInt?   @map("parent_task_id")
+  title        String    @db.VarChar(500)
+  description  String?   @db.Text
+  dueDate      DateTime? @map("due_date") @db.Date
+  dueTime      DateTime? @map("due_time") @db.Time(0)
+  priority     Int
+  completedAt  DateTime? @map("completed_at") @db.DateTime(6)
+  sortOrder    Int       @default(0) @map("sort_order")
+  createdAt    DateTime  @default(now()) @map("created_at") @db.DateTime(6)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.DateTime(6)
+
+  project  Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  parent   Task?   @relation("TaskHierarchy", fields: [parentTaskId], references: [id], onDelete: Restrict)
+  children Task[]  @relation("TaskHierarchy")
+
+  @@index([projectId, parentTaskId, sortOrder]) // For hierarchical tasks
+  @@index([projectId]) // For tasks in a project
+  @@map("tasks")
+}

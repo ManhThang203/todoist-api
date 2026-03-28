@@ -1,0 +1,11 @@
+---
+alwaysApply: true
+---
+description: Hiệu năng API và truy vấn — phân trang, index, tránh N+1 và query trong vòng lặp.
+globs: **/*.{ts}
+---
+- **Danh sách**: luôn **phân trang** (`take`/`skip`, hoặc cursor) cho endpoint trả nhiều bản ghi; giới hạn `take` tối đa hợp lý.
+- **Prisma**: dùng `select`/`include` có chủ đích — chỉ lấy field cần thiết; tránh N+1 (gộp query bằng `include` hoặc batch khi phù hợp).
+- **MySQL**: đảm bảo cột dùng trong `WHERE` / `ORDER BY` / join thường xuyên có **index** (định nghĩa trong migration/schema).
+- **Không** gọi `prisma` trong vòng lặp lớn khi có thể gộp một hoặc vài query (bulk / `findMany` + map in-memory).
+- **Connection pool**: một `PrismaClient` (singleton) trong production — không tạo client mới mỗi request.

@@ -1,0 +1,12 @@
+---
+alwaysApply: true
+---
+description: Alias đường dẫn TypeScript — ưu tiên @/ thay cho chuỗi ../ dài.
+globs: **/*.{ts}
+---
+- **Alias**: `@/` map tới thư mục `src/` — cấu hình trong `tsconfig.json` (`baseUrl`, `paths`).
+- **Import ứng dụng**: dùng `@/...` cho mọi module dưới `src/` (ví dụ `@/lib/prisma.js`, `@/services/task.service.js`, `@/generated/prisma/client.js`); giữ hậu tố **`.js`** theo NodeNext/ESM.
+- **Tránh** `../../../` khi có thể dùng `@/` — dễ đọc và refactor.
+- **Build**: `npm run build` chạy `tsc` rồi **`tsc-alias`** để đổi alias trong `dist/` thành đường dẫn tương đối (Node không resolve `@/` runtime).
+- **Prisma Client** sinh tại `src/generated/prisma` — sau `prisma generate` / `postinstall` mới có type; import qua `@/generated/prisma/client.js`.
+- **Test** (`test/`): Vitest resolve `@` qua `vitest.config.ts`; có thể chạy `tsc --noEmit -p tsconfig.test.json` để kiểm tra type cả test.

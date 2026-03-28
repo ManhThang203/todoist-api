@@ -1,0 +1,11 @@
+---
+alwaysApply: true
+---
+description: Thông điệp lỗi API cho client — tiếng Việt, nhất quán với todoist-ui, không rò rỉ nội bộ.
+globs: **/*.{ts}
+---
+- Body lỗi gửi về client: **`message` tiếng Việt**, ngắn, dễ hiểu; có thể thêm `code` ổn định (string) cho frontend map — tránh tiếng Anh dev-only trừ khi API chỉ dùng nội bộ và team thống nhất.
+- **Không** trả chi tiết nội bộ: stack trace, đường dẫn file server, SQL raw, tên bảng/cột nhạy cảm.
+- Lỗi validation: chỉ rõ **field** hoặc quy tắc (vd. “Tiêu đề không được để trống”) thay vì chỉ “Bad Request”.
+- Map lỗi Prisma / DB sang message thân thiện (trùng dữ liệu → “Đã tồn tại”, không tìm thấy → “Không tìm thấy …”).
+- Trung tâm hóa mapping lỗi trong **một helper/module** khi thực tế cho phép — đồng bộ với cách UI map lỗi (`friendlyApiMessage` pattern nếu có).

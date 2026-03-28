@@ -1,0 +1,62 @@
+---
+alwaysApply: true
+---
+description: Cấu trúc thư mục và luồng tầng (routes → controllers → services) của todoist-api — tách user/admin trong code, URL công khai cố định.
+globs: **/*.{ts}
+---
+## Gốc mã nguồn `src/`
+
+- **`index.ts`** — khởi động server, gọi `createApp()`.
+- **`app.ts`** — cấu hình Express (helmet, CORS, JSON), mount router dưới `/api/...`, `errorHandler`.
+- **`config/env.ts`** — đọc và validate biến môi trường.
+
+## HTTP mounts (không đổi tùy tiện — todoist-ui / todoist-admin phụ thuộc)
+
+- `/health` — health check.
+- `/api/auth` — đăng ký / đăng nhập (public).
+- `/api/me` — profile user đã đăng nhập (`authRequired`).
+- `/api/projects` — CRUD project của chính user (`authRequired`).
+- `/api/tasks` — task của chính user (`authRequired`).
+- `/api/admin` — quản trị (`authRequired` + `adminRequired`); thao tác theo `:userId` trong URL.
+
+## `routes/` — chỉ Router + middleware + gắn handler
+
+- Một file mỗi nhóm mount: `auth.routes.ts`, `me.routes.ts`, `projects.routes.ts`, `tasks.routes.ts`, `admin.routes.ts`.
+- **Không** nhét logic nghiệp vụ hay Prisma ở đây — chỉ import từ `controllers/`.
+
+## `controllers/` — HTTP + Zod; gọi `services/`
+
+- **`controllers/user/`** — API end-user: `auth.controller.ts`, `me.controller.ts`, `projects.controller.ts`, `tasks.controller.ts`.
+- **`controllers/admin/`** — `admin.controller.ts` (kể cả nested `Router` mergeParams cho projects/tasks theo user được quản trị).
+
+Controller: parse body/query/params, `try/catch`, map `ZodError` → `AppError`, `res.status` / `res.json` / `next(err)`.
+
+## `services/` — nghiệp vụ + Prisma; không dùng `req`/`res`
+
+- **`auth.service.ts`** — register/login.
+- **`user-profile.service.ts`** — đọc/cập nhật profile (`/api/me`).
+- **`project.service.ts`**, **`task.service.ts`** — **dùng chung** cho cả user (theo `req.userId`) và admin (truyền `targetUserId`); không nhân đôi file vì hai miền.
+- **`admin.service.ts`** — danh sách/lấy user cho admin.
+
+## `middleware/`
+
+- **`auth.ts`** — JWT → `req.userId`.
+- **`admin.ts`** — kiểm tra `User.role === ADMIN`.
+- **`error-handler.ts`** — chuẩn hóa lỗi ra JSON.
+
+## `lib/`
+
+- Helpers: `errors`, `jwt`, `password`, `serialize`, `slug`, `date-views`, **`params`** (parse id), **`prisma`** (singleton client).
+
+## `types/`
+
+- Mở rộng Express (`express.d.ts`), ví dụ `req.userId`.
+
+## `generated/prisma/`
+
+- Client Prisma generate — **không sửa tay**; thay đổi qua `prisma/schema.prisma` + migrate.
+
+## Quy ước khi thêm feature
+
+- Endpoint user → controller trong `controllers/user/`, service mới hoặc mở rộng service shared; route trong file routes tương ứng.
+- Endpoint admin → `controllers/admin/`; tái sử dụng `project.service` / `task.service` với `userId` mục tiêu khi cùng quy tắc nghiệp vụ.

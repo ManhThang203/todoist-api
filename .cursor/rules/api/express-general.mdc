@@ -1,0 +1,11 @@
+---
+alwaysApply: true
+---
+description: Thực hành chung cho Express — async, lỗi, cấu trúc rõ ràng.
+globs: **/*.{ts}
+---
+- Code **rõ ràng, có chủ đích**; tránh file “god module” — tách router, controller, service theo domain khi phình lớn.
+- Handler **async**: luôn dẫn lỗi tới middleware xử lý lỗi (`next(err)` hoặc throw trong wrapper đã bắt) — không nuốt lỗi im lặng.
+- **Không** bỏ sót nhánh: mọi path async phải có `try/catch` hoặc `.catch()` nếu không dùng wrapper tập trung.
+- Cấu hình (port, DB URL, secrets) đọc từ **env** đã validate; không hardcode secret trong repo.
+- Viết đủ logic được yêu cầu — không cắt bớt implementation “placeholder” khi user đã mô tả đầy đủ feature.

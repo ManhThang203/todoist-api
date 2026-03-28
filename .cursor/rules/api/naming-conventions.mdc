@@ -1,0 +1,13 @@
+---
+alwaysApply: true
+---
+description: Quy ước đặt tên cho Express, TypeScript và Prisma trong todoist-api.
+globs: **/*.{ts}
+---
+- **Biến và hàm**: `camelCase` (handlers, middleware, helpers, biến cục bộ).
+- **Lớp / type / interface**: `PascalCase` (DTO, service class nếu có).
+- **Hằng cấu hình toàn cục** (env đã parse): `UPPER_SNAKE_CASE`.
+- **File/module**: nhất quán theo vai trò — ví dụ `*.routes.ts`, `*.controller.ts`, `*.service.ts`, `*.middleware.ts`, `*.types.ts`; tránh một file quá nhiều trách nhiệm không tên.
+- **Import**: ưu tiên alias **`@/`** → `src/` (xem `typescript-paths.mdc`); không dùng chuỗi `../` dài khi có thể thay bằng `@/`.
+- **Prisma**: model **`PascalCase`** trong `schema.prisma`; tên bảng/cột trong DB dùng **`snake_case`** qua `@@map` / `@map` khi team chuẩn hóa SQL kiểu đó.
+- **Route paths**: `kebab-case` cho segment URL (ví dụ `/api/tasks`, `/api/task-lists`) trừ khi repo đã cố định convention khác.
